@@ -23,11 +23,12 @@
                   IsReadOnly="True"
                   SelectionMode="Single">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Код" Binding="{Binding Id}" />
+                <DataGridTextColumn Header="Код" Binding="{Binding id}" />
                 <DataGridTextColumn Header="Название" Binding="{Binding Name}" />
                 <DataGridTextColumn Header="Цена, руб." Binding="{Binding Price}" />
                 <DataGridTextColumn Header="Кол-во" Binding="{Binding Quantity}" />
                 <DataGridTextColumn Header="Категория" Binding="{Binding Category}" />
+                <DataGridTextColumn Header="Итого, руб." Binding="{Binding Total}" />
             </DataGrid.Columns>
         </DataGrid>
         <GroupBox Header="Фильтры"

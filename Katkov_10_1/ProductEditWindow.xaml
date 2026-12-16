@@ -7,6 +7,19 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Closing="Window_Closing">
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="BorderBrush" Value="Red"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                    <Setter Property="ToolTip"
+                        Value="{Binding (Validation.Errors)[0].ErrorContent,
+                        RelativeSource={RelativeSource Self}}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
 
     <Grid Margin="15">
         <Grid.RowDefinitions>
@@ -34,16 +47,7 @@
         <TextBox x:Name="txtName" 
                  Grid.Row="0" Grid.Column="1"
                  Margin="5"
-                 TextChanged="FormField_TextChanged"
-                 Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
-
-        <TextBlock x:Name="txtNameError" 
-                   Grid.Row="1"
-                   Grid.Column="1" 
-                   Text="Введите название"
-                   Foreground="Red" 
-                   Visibility="Collapsed"
-                   Margin="5,0"/>
+                 Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
 
         <TextBlock Text="Цена:" 
                    Grid.Row="2" 
@@ -56,16 +60,7 @@
                  MaxLength="10"
                  PreviewTextInput="txtPrice_PreviewTextInput"
                  PreviewKeyDown="txtNumber_PreviewKeyDown"
-                 TextChanged="FormField_TextChanged"
-                 Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}"/>
-
-        <TextBlock x:Name="txtPriceError" 
-                   Grid.Row="3"
-                   Grid.Column="1" 
-                   Text="Введите корректную цену"
-                   Foreground="Red" 
-                   Visibility="Collapsed"
-                   Margin="5,0"/>
+                 Text="{Binding Price, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
 
         <TextBlock Text="Количество:" 
                    Grid.Row="4" 
@@ -77,28 +72,19 @@
                  Margin="5" MaxLength="6"
                  PreviewTextInput="txtQuantity_PreviewTextInput"
                  PreviewKeyDown="txtNumber_PreviewKeyDown"
-                 TextChanged="FormField_TextChanged"
-                 Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}"/>
-
-        <TextBlock x:Name="txtQuantityError" 
-                   Grid.Row="5"
-                   Grid.Column="1" 
-                   Text="Введите количество"
-                   Foreground="Red" 
-                   Visibility="Collapsed"
-                   Margin="5,0"/>
-
+                 Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
+     
         <TextBlock Text="Категория:" 
                    Grid.Row="6" 
                    Margin="5"
                    VerticalAlignment="Center"/>
         <ComboBox x:Name="cmbCategory" 
                   Grid.Row="6"
-                  Grid.Column="1" 
+                  Grid.Column="1"
                   Margin="5"
                   IsEditable="True"
-                  SelectionChanged="cmbCategory_SelectionChanged"
-                  Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}"/>
+                  ItemsSource="{Binding Categories, RelativeSource={RelativeSource AncestorType=Window}}"
+                  SelectedItem="{Binding Category, UpdateSourceTrigger=PropertyChanged}"/>
 
         <TextBlock Text="Описание:" 
                    Grid.Row="7" 
@@ -132,7 +118,7 @@
                     Width="100"
                     Margin="5" 
                     IsDefault="True"
-                    IsEnabled="False"
+                    IsEnabled="{Binding IsFormValid}"
                     Click="btnSave_Click"/>
 
             <Button Content="Отмена" Width="100"

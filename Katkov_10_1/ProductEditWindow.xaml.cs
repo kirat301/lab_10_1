@@ -12,6 +12,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using System.Collections.ObjectModel;
 
 namespace Katkov_10_1
 {
@@ -19,21 +20,19 @@ namespace Katkov_10_1
     {
         public Product Result { get; private set; }
         private Product originalProduct;
+        private const string connectionString = @"Server=(localdb)\MSSQLLocalDB;Database=ShopDB;Integrated Security=true;Encrypt=True;TrustServerCertificate=True";
+        public ObservableCollection<string> Categories { get; } = new ObservableCollection<string>();
         public ProductEditWindow()
         {
             InitializeComponent();
 
-            DataContext = new Product();
+            ProductRepository repository = new ProductRepository(connectionString);
 
+            foreach (string category in repository.GetCategories()) { Categories.Add(category); }
+
+            DataContext = new Product();
             DataObject.AddPastingHandler(txtPrice, txtPrice_Pasting);
             DataObject.AddPastingHandler(txtQuantity, txtQuantity_Pasting);
-
-            // Отслеживаем ввод текста в редактируемый ComboBox
-            cmbCategory.AddHandler(
-                TextBoxBase.TextChangedEvent,
-                new TextChangedEventHandler(FormField_TextChanged));
-
-            CheckFormValidity();
         }
 
         public ProductEditWindow(Product product) : this()
@@ -41,34 +40,10 @@ namespace Katkov_10_1
             originalProduct = product;
             DataContext = product.Clone();
             Title = "Редактировать товар";
-            CheckFormValidity();
-        }
-
-        private bool ValidateForm()
-        {
-            Product product = DataContext as Product;
-            bool IsValid = true;
-
-            if (string.IsNullOrWhiteSpace(product.Name))
-            {
-                txtNameError.Visibility = Visibility.Visible;
-                txtName.BorderBrush = System.Windows.Media.Brushes.Red;
-                IsValid = false;
-            }
-
-            if (product.Price <= 0)
-            {
-                txtPriceError.Visibility = Visibility.Visible;
-                txtPrice.BorderBrush = System.Windows.Media.Brushes.Red;
-                IsValid = false;
-            }
-            
-            return IsValid;
         }
 
         private void btnSave_Click(object sender, RoutedEventArgs e)
         {
-            if (!ValidateForm()) return;
 
             Result = DataContext as Product;
             DialogResult = true;
@@ -200,44 +175,6 @@ namespace Katkov_10_1
                     return;
                 }
             }
-        }
-
-
-        private void FormField_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            CheckFormValidity();
-        }
-
-        private void cmbCategory_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            CheckFormValidity();
-        }
-
-        private void CheckFormValidity()
-        {
-            bool nameIsValid =
-                !string.IsNullOrWhiteSpace(txtName.Text);
-
-            bool priceIsValid =
-                decimal.TryParse(
-                    txtPrice.Text.Replace(',', '.'),
-                    System.Globalization.NumberStyles.Number,
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    out decimal price)
-                && price > 0;
-
-            bool quantityIsValid =
-                int.TryParse(txtQuantity.Text, out int quantity)
-                && quantity >= 0;
-
-            bool categoryIsValid =
-                !string.IsNullOrWhiteSpace(cmbCategory.Text);
-
-            btnSave.IsEnabled =
-                nameIsValid &&
-                priceIsValid &&
-                quantityIsValid &&
-                categoryIsValid;
         }
     }
 }

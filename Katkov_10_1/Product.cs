@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Katkov_10_1
 {
-    public class Product : INotifyPropertyChanged
+    public class Product : INotifyPropertyChanged, IDataErrorInfo
     {
         public event PropertyChangedEventHandler PropertyChanged;
         private void OnPropertyChanged(string propertyName)
@@ -27,6 +27,7 @@ namespace Katkov_10_1
             {  
                 name = value;
                 OnPropertyChanged(nameof(Name));
+                OnPropertyChanged(nameof(IsFormValid));
             }
         }
 
@@ -38,6 +39,7 @@ namespace Katkov_10_1
                 price = value;
                 OnPropertyChanged(nameof(Price));
                 OnPropertyChanged(nameof(Total));
+                OnPropertyChanged(nameof(IsFormValid));
             }
         }
 
@@ -49,6 +51,7 @@ namespace Katkov_10_1
                 quantity = value;
                 OnPropertyChanged(nameof(Quantity));
                 OnPropertyChanged(nameof(Quantity)); OnPropertyChanged(nameof(Total));
+                OnPropertyChanged(nameof(IsFormValid));
             }
         }
 
@@ -65,6 +68,8 @@ namespace Katkov_10_1
         }
 
         public decimal Total => Price * Quantity;
+
+        public bool IsFormValid => !string.IsNullOrWhiteSpace(Name) && Price > 0 && Quantity >= 0;
 
         public int id { get; set; }
 
@@ -87,5 +92,34 @@ namespace Katkov_10_1
         }
 
         public override string ToString() => $"[{id}] {Name} — {Price} руб.";
+        public string Error => null;
+
+        public string this[string propertyName]
+        {
+            get
+            {
+                switch (propertyName)
+                {
+                    case nameof(Name):
+                        if (string.IsNullOrWhiteSpace(Name))
+                            return "Название обязательно для заполнения.";
+
+                        if (Name.Length > 200)
+                            return "Название не может превышать 200 символов.";
+                        break;
+
+                    case nameof(Price):
+                        if (Price <= 0)
+                            return "Цена должна быть положительным числом.";
+                        break;
+
+                    case nameof(Quantity):
+                        if (Quantity < 0)
+                            return "Количество не может быть отрицательным.";
+                        break;
+                }
+                return null;
+            }
+        }
     }
 }
